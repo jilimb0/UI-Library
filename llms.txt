@@ -1,3 +1,7 @@
+# UI-Library (ui.ofmaos.com)
+
+> UI-Library (ui.ofmaos.com) is an accessible design token (@ui-construction-library/tokens) and React UI component library by Ofmaos Studio (https://ofmaos.com).
+
 # llms.txt
 
 UI Construction Library (jilimb0.github.io/UI-Library) — Enterprise Design System

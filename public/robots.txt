@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://jilimb0.github.io/UI-Library/sitemap.xml
+
+Sitemap: https://ui.ofmaos.com/sitemap.xml
