@@ -10,7 +10,7 @@ const hasSupabaseCredentials = Boolean(
 async function openProjects(
   page: Parameters<typeof test>[1] extends never ? never : any
 ) {
-  await page.goto(`${BASE_URL}builder/`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE_URL}builder/`, { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
 }
 
@@ -38,7 +38,7 @@ async function setRepositoryModeFromFreshEditor(
 ) {
   await enterEditorWithFreshDraft(page, 'local');
   await page.getByLabel('Repository mode').selectOption(mode);
-  await page.waitForLoadState('networkidle');
+  await page.waitForLoadState('domcontentloaded');
 
   if (mode === 'local') {
     await expect(page.locator('p', { hasText: /Editing page/i })).toBeVisible();
@@ -77,7 +77,7 @@ test.describe('builder repository lifecycle scenarios', () => {
   }) => {
     await enterEditorWithFreshDraft(page);
     await page.getByLabel('Repository mode').selectOption('supabase');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
 
     // Dynamically expect either remote connected or remote stub based on environmental configuration
     const isConnected = await page.getByText('remote connected').isVisible();

@@ -18,7 +18,7 @@ _Goal: Promote to 1.0.0 stable_
 
 | Item | Status | Notes |
 |------|--------|-------|
-| Cross-browser E2E testing | 🟡 | In progress — Firefox CI hang & WebKit dialog/data-table diff |
+| Cross-browser E2E testing | 🟢 | Firefox `--headless`/timeout & `networkidle` waits fixed; WebKit backdrop/sticky CSS hardened |
 | Browser compatibility matrix | 🟢 | Documented in support-policy.md |
 | Bundle size monitoring | 🟢 | Automated in CI |
 | v1.0.0 release | 🟡 | Checklist in progress (19 of 24 pre-release items complete; core at `0.10.1`) |
@@ -38,7 +38,7 @@ _Goal: Cover 90% of common UI patterns_
 | Agent Control Room template (`ADR-0003`) | 🟢 | Complete — `AgentControlRoom` + `SourceLineageDrawer` + `packages/schema` Zod contracts |
 | Terminal UI Kit (`ADR-0004`) | 🟢 | Complete — `WidgetLinkBus`, `CommandPalette` `[Subject] [Mnemonic] <GO>` & ratio grammar, `TilingWorkspace`, `SynchronizedChartGrid` |
 | Architecture Floorplan template (`ADR-0005`) | 🟢 | Complete — `ArchitectureFloorplan` multi-zoom `gavel/floorplan@1` viewer & Zod 4 schema contract |
-| CRUD list page template | ⚪ | In backlog |
+| CRUD list page template | 🟢 | Complete — Shipped (`CrudListPage` with search, filters, bulk actions, empty state, pagination) |
 
 ## Phase: Developer Experience
 
@@ -50,7 +50,7 @@ _Goal: Make the library instantly usable_
 | CodeSandbox / StackBlitz templates | 🟢 | Links in README |
 | Starter scaffolding CLI (`create-ucl-app` / `@ui-construction-library/cli`) | 🟢 | Complete — `init` & `tokens` scaffolding commands |
 | Video walkthrough | ⚪ | |
-| Interactive playground | 🟡 | Needs improvements |
+| Interactive playground | 🟢 | Complete — Theme switcher, live prop controls + JSX preview, and wired component/example tabs |
 
 ## Phase: Integration Ecosystem
 

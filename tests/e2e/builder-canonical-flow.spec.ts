@@ -9,7 +9,7 @@ test.describe('builder canonical flows', () => {
     page,
   }) => {
     // Navigating to builder/ lands directly on the Projects list (SPA resumes last session or defaults to /projects)
-    await page.goto(`${BASE_URL}builder/`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE_URL}builder/`, { waitUntil: 'domcontentloaded' });
 
     await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
     await expect(page).toHaveURL(/\/UI-Library\/builder\/projects\/?$/);
@@ -35,7 +35,7 @@ test.describe('builder canonical flows', () => {
   test('builder projects route is addressable via in-app navigation', async ({
     page,
   }) => {
-    await page.goto(`${BASE_URL}builder/`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE_URL}builder/`, { waitUntil: 'domcontentloaded' });
 
     await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
     await expect(page).toHaveURL(/\/UI-Library\/builder\/projects\/?$/);

@@ -513,6 +513,8 @@
   position: sticky;
   top: 0;
   z-index: 1;
+  background-color: var(--card);
+  background-clip: padding-box;
 }
 
 .pagination-btn {
@@ -687,6 +689,7 @@
   inset: 0;
   z-index: 40;
   background-color: rgb(0 0 0 / 0.4);
+  -webkit-backdrop-filter: blur(1px);
   backdrop-filter: blur(1px);
 }
 
@@ -695,6 +698,7 @@
   inset: 0;
   z-index: 40;
   background-color: rgb(0 0 0 / 0.4);
+  -webkit-backdrop-filter: blur(1px);
   backdrop-filter: blur(1px);
 }
 
@@ -706,7 +710,9 @@
   width: min(calc(100% - 2rem), 32rem);
   max-height: calc(100vh - 2rem);
   overflow: auto;
+  -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
+  backface-visibility: hidden;
   background-color: var(--card);
   color: var(--card-foreground);
   border-radius: calc(var(--radius, 2px) + 2px);

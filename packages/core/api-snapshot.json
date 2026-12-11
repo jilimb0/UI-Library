@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-24T05:06:36.060Z",
+  "generatedAt": "2026-12-11T12:34:56.391Z",
   "package": "@ui-construction-library/core",
   "barrelExports": [
     "./components",
@@ -86,6 +86,7 @@
     "organisms/WidgetLinkBus",
     "templates/AgentControlRoom",
     "templates/ArchitectureFloorplan",
-    "templates/AuthShell"
+    "templates/AuthShell",
+    "templates/CrudListPage"
   ]
 }
