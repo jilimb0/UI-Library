@@ -17,4 +17,15 @@ describe('Button', () => {
     fireEvent.click(screen.getByRole('button'));
     expect(onClick).toHaveBeenCalledTimes(1);
   });
+
+  it('attaches data-ucl-action only when analyticsId is provided', () => {
+    const { rerender } = render(<Button>Plain</Button>);
+    expect(screen.getByRole('button')).not.toHaveAttribute('data-ucl-action');
+
+    rerender(<Button analyticsId="checkout.submit">Submit</Button>);
+    expect(screen.getByRole('button')).toHaveAttribute(
+      'data-ucl-action',
+      'checkout.submit'
+    );
+  });
 });
