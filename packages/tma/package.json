@@ -6,6 +6,13 @@
     "registry": "https://registry.npmjs.org/"
   },
   "description": "SSR-safe Telegram Mini Apps bridge for @ui-construction-library: themeParams -> --ucl-* CSS vars and HapticFeedback helpers.",
+  "keywords": [
+    "telegram-mini-apps",
+    "telegram",
+    "tma",
+    "design-system",
+    "ui-components"
+  ],
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -19,7 +26,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "biome check src"
   },
   "license": "MIT",
   "engines": {

@@ -43,7 +43,7 @@ export const Interaction: Story = {
     const input = canvas.getByPlaceholderText('Search...');
     await userEvent.click(input);
     await userEvent.type(input, 'Re');
-    await userEvent.click(await body.findByRole('button', { name: 'React' }));
+    await userEvent.click(await body.findByRole('option', { name: 'React' }));
     await expect(input).toHaveValue('React');
   },
 };
