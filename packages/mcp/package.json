@@ -6,6 +6,13 @@
     "registry": "https://registry.npmjs.org/"
   },
   "description": "Stdio Model Context Protocol (MCP) server for @ui-construction-library component registry and tokens.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "design-system",
+    "ui-components",
+    "registry"
+  ],
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -19,7 +26,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "biome check src"
   },
   "dependencies": {
     "@ui-construction-library/registry": "workspace:*"

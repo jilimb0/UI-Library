@@ -68,6 +68,18 @@
       "mode": "library",
       "recommended": false
     },
+    "@ui-construction-library/mcp": {
+      "surface": "public",
+      "role": "integration",
+      "mode": "platform",
+      "recommended": false
+    },
+    "@ui-construction-library/tma": {
+      "surface": "public",
+      "role": "integration",
+      "mode": "library",
+      "recommended": false
+    },
     "@ui-construction-library/utils": {
       "surface": "internal",
       "role": "infrastructure",
