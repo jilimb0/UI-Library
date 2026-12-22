@@ -6,7 +6,7 @@ const BASE_URL =
 
 test.describe('UI Library Pages smoke', () => {
   test('demo root loads and contains core CTAs', async ({ page }) => {
-    await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+    await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
 
     await expect(
       page.getByRole('heading', { name: /UI Construction Library/i })
@@ -20,7 +20,7 @@ test.describe('UI Library Pages smoke', () => {
   });
 
   test('docs route loads from demo link', async ({ page }) => {
-    await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+    await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
     await page.getByRole('link', { name: 'Open docs' }).first().click();
     await expect(page).toHaveURL(/\/UI-Library\/docs\/?$/);
     await expect(
@@ -37,7 +37,7 @@ test.describe('UI Library Pages smoke', () => {
 
     const openStory = async (path: string) => {
       await page.goto(`${BASE_URL}storybook/?path=${path}`, {
-        waitUntil: 'networkidle',
+        waitUntil: 'domcontentloaded',
       });
       await page.waitForSelector('iframe', { timeout: 30_000 });
       return page.frameLocator('iframe').first();
@@ -80,7 +80,7 @@ test.describe('UI Library Pages smoke', () => {
   test('demo interactions: modal, toast, table filters/search', async ({
     page,
   }) => {
-    await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+    await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
 
     await page.getByRole('button', { name: 'Open quickstart modal' }).click();
     await expect(

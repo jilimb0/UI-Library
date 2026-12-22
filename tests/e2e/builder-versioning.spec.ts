@@ -5,7 +5,7 @@ const BASE_URL =
   process.env.UI_LIBRARY_BASE_URL ?? `http://127.0.0.1:${port}/UI-Library/`;
 
 async function openGeneratedDraft(page: any) {
-  await page.goto(`${BASE_URL}builder/`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE_URL}builder/`, { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
   await page.getByRole('button', { name: 'Generate draft' }).click();
   await expect(page.getByText('Generated prompt draft project.')).toBeVisible();
@@ -43,7 +43,7 @@ test.describe('builder versioning flows', () => {
       )
     ).toBeVisible();
 
-    await page.reload({ waitUntil: 'networkidle' });
+    await page.reload({ waitUntil: 'domcontentloaded' });
 
     await expect(page.getByText(/Editing page:/i)).toBeVisible();
 
@@ -66,7 +66,7 @@ test.describe('builder versioning flows', () => {
     await expect(page.getByText('No saved versions yet')).toBeVisible();
     await expect(page.getByRole('button', { name: /restore/i })).toHaveCount(0);
 
-    await page.reload({ waitUntil: 'networkidle' });
+    await page.reload({ waitUntil: 'domcontentloaded' });
 
     await expect(page.getByText(/Editing page:/i)).toBeVisible();
 

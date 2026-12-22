@@ -3,6 +3,7 @@ export * from './ArchitectureFloorplan';
 export type { AuthLayoutProps } from './AuthLayout';
 export { AuthLayout } from './AuthLayout';
 export * from './AuthShell';
+export * from './CrudListPage';
 export type { DashboardLayoutProps } from './DashboardLayout';
 export { DashboardLayout } from './DashboardLayout';
 export type { DocsLayoutProps } from './DocsLayout';

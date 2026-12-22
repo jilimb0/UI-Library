@@ -57,6 +57,8 @@ export interface ButtonProps
   loading?: boolean;
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
+  /** Optional analytics identifier rendered as `data-ucl-action`. */
+  analyticsId?: string;
   'data-testid'?: string;
 }
 
@@ -99,6 +101,7 @@ const Button = forwardRef<HTMLElement, ButtonProps>(
       style,
       children,
       onClick,
+      analyticsId,
       'data-testid': testId = 'ucl-button',
       ...props
     },
@@ -120,6 +123,7 @@ const Button = forwardRef<HTMLElement, ButtonProps>(
         <Slot
           ref={ref as React.Ref<HTMLElement>}
           data-testid={testId}
+          data-ucl-action={analyticsId || undefined}
           className={buttonClass}
           style={style}
           {...(attrs as React.HTMLAttributes<HTMLElement>)}
@@ -137,6 +141,7 @@ const Button = forwardRef<HTMLElement, ButtonProps>(
       <Component
         ref={ref}
         data-testid={testId}
+        data-ucl-action={analyticsId || undefined}
         {...attrs}
         {...handlers}
         className={buttonClass}

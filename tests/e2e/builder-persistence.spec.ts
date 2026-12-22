@@ -15,7 +15,7 @@ test.describe('Builder Persistence & Draft Autosave E2E', () => {
   test('persists draft project into localStorage and restores across sessions', async ({
     page,
   }) => {
-    await page.goto(`${BASE_URL}builder/`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE_URL}builder/`, { waitUntil: 'domcontentloaded' });
 
     // Verify initial heading and route
     await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
@@ -51,7 +51,7 @@ test.describe('Builder Persistence & Draft Autosave E2E', () => {
     expect(storedState.keyCount).toBeGreaterThan(0);
 
     // Reload page to verify persistence
-    await page.reload({ waitUntil: 'networkidle' });
+    await page.reload({ waitUntil: 'domcontentloaded' });
 
     // Verify user stays in or can navigate back to projects
     await expect(
@@ -62,7 +62,7 @@ test.describe('Builder Persistence & Draft Autosave E2E', () => {
   });
 
   test('validates recovery draft lifecycle and integrity', async ({ page }) => {
-    await page.goto(`${BASE_URL}builder/`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE_URL}builder/`, { waitUntil: 'domcontentloaded' });
 
     // Inject a validated recovery draft directly into localStorage
     const sampleDraft = {

@@ -33,12 +33,6 @@ export default defineConfig({
           ) {
             return 'react-vendor';
           }
-          if (id.includes('node_modules/@radix-ui')) {
-            return 'radix-vendor';
-          }
-          if (id.includes('node_modules/lucide-react')) {
-            return 'icons-vendor';
-          }
           if (id.includes('node_modules/zod')) {
             return 'zod-vendor';
           }
