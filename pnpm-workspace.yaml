@@ -2,6 +2,9 @@ packages:
   - 'packages/*'
   - 'packages/integrations/*'
   - 'apps/*'
+  - '!apps/solid-dashboard'
+  - '!apps/svelte-dashboard'
+  - '!apps/vue-dashboard'
   - 'tools/*'
 
 allowBuilds:

@@ -7,8 +7,8 @@ UI-Library — Comprehensive accessible headless and styled design system for Te
 - **Default Branch:** `main`
 
 ## 2. Stack & Runtime
-- **Runtime:** TypeScript, React, Storybook, Biome, Vitest, Turbo.
-- **Directories:** `apps`, `packages`, `scripts`, `tests`, `public`
+- **Runtime:** TypeScript, React 19, Storybook, Biome, Vitest, Turbo, Node `>=22.0.0` (Volta `22.0.0` / CI `22`–`24`).
+- **Directories:** `apps` (`solid-dashboard`, `svelte-dashboard`, `vue-dashboard` frozen & excluded from workspace installs/builds), `packages`, `scripts`, `tests`, `public`
 
 ## 3. Structural Invariants
 - Components in `packages/core` must maintain full WAI-ARIA accessibility compliance.

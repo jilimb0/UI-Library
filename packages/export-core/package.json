@@ -48,6 +48,6 @@
     "mode": "platform"
   },
   "engines": {
-    "node": ">=26.0.0"
+    "node": ">=22.0.0"
   }
 }
