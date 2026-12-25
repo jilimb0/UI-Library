@@ -1,7 +1,7 @@
 import {
   foundationalComponents,
   getComponentById,
-} from '../../registry/dist/index.js';
+} from '@ui-construction-library/registry';
 
 interface JsonRpcRequest {
   jsonrpc?: unknown;

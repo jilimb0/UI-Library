@@ -10,8 +10,32 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
+  # Gate for the commit being released. It has no publish rights.
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Test
+        run: pnpm test
+
   release:
+    needs: verify
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -21,12 +45,12 @@ jobs:
       group: release-main
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
 
       # registry-url is required — setup-node writes
       # //registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN} into ~/.npmrc
@@ -34,7 +58,7 @@ jobs:
       # NODE_AUTH_TOKEN must NOT be set in the publish step below —
       # setting it to GITHUB_TOKEN causes npm to use it as a bearer token
       # instead of doing the OIDC exchange, resulting in 404.
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 24
           registry-url: 'https://registry.npmjs.org'
@@ -46,13 +70,13 @@ jobs:
           npm -v
 
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Build all packages
         run: pnpm build:ci
 
       - name: Create Release PR
-        uses: changesets/action@v1.5.3
+        uses: changesets/action@e0145edc7d9d8679003495b11f87bd8ef63c0cba # v1.5.3
         with:
           version: bash scripts/ci/changeset-version.sh
           title: 'chore: version packages'
@@ -72,19 +96,12 @@ jobs:
             node scripts/ci/ci-publish.mjs
           fi
 
-      - name: Generate SBOM
-        uses: anchore/sbom-action@v0
-        with:
-          path: ./
-          format: cyclonedx-json
-          output-file: ./artifacts/sbom.cyclonedx.json
-
       - name: Upload publish flag
         if: success()
         run: |
           mkdir -p publish-flag
           echo "published" > publish-flag/flag.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: success()
         with:
           name: publish-flag
@@ -93,10 +110,25 @@ jobs:
 
       - name: Upload release logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: release-logs-${{ github.run_id }}
           path: |
             /tmp/ci-publish-*.log
           retention-days: 7
           if-no-files-found: ignore
+
+  # Separate job: the SBOM action must not run with publish rights.
+  sbom:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Generate SBOM
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0.24.0
+        with:
+          path: ./
+          format: cyclonedx-json
+          output-file: ./sbom.cyclonedx.json

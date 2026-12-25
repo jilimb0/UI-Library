@@ -13,7 +13,7 @@ export interface TelemetryEvent {
 }
 
 export interface TelemetryOptions {
-  /** Explicit enable flag. Defaults to true in production, false otherwise. */
+  /** Explicit enable flag. Defaults to true in production, false otherwise. Do Not Track wins over it. */
   enabled?: boolean;
   /** Application or environment identifier. */
   appId?: string;
@@ -43,6 +43,122 @@ const SENSITIVE_KEYS = new Set([
   'cardnumber',
   'cvv',
 ]);
+
+/** Matched against single words of a key: `userPassword` is `user` + `password`. */
+const SENSITIVE_WORDS = new Set([
+  'auth',
+  'authorization',
+  'credential',
+  'credentials',
+  'cvc',
+  'cvv',
+  'passcode',
+  'passphrase',
+  'passwd',
+  'phone',
+  'phones',
+  'pwd',
+  'secrets',
+  'telephone',
+  'tokens',
+]);
+/** For compounds without a visible word border, such as `stripetoken`. */
+const SENSITIVE_WORD_ENDINGS = ['password', 'passwords', 'secret', 'token'];
+/** Matched against the whole key without separators. */
+const SENSITIVE_COMPOUNDS = [
+  'accesskey',
+  'apikey',
+  'authheader',
+  'cardnumber',
+  'creditcard',
+  'encryptionkey',
+  'phonenumber',
+  'privatekey',
+  'signingkey',
+];
+/** `tokenCount` or `authMethod` describe a secret but do not contain it. */
+const HARMLESS_LAST_WORDS = new Set([
+  'budget',
+  'count',
+  'length',
+  'limit',
+  'method',
+  'provider',
+  'status',
+  'strength',
+  'type',
+  'usage',
+]);
+
+function isSensitiveKey(key: string, value: unknown): boolean {
+  if (SENSITIVE_KEYS.has(key.toLowerCase())) return true;
+  // hasPassword: true, phoneVerified: false
+  if (typeof value === 'boolean') return false;
+
+  const words = (key.match(/[A-Z]+(?![a-z])|[A-Z]?[a-z]+/g) ?? []).map((word) =>
+    word.toLowerCase()
+  );
+  const lastWord = words[words.length - 1];
+  if (lastWord === undefined || HARMLESS_LAST_WORDS.has(lastWord)) return false;
+  // inputTokens: 1200 is usage, refreshTokens: ['...'] is not
+  if (lastWord === 'tokens' && typeof value === 'number') return false;
+
+  const compound = words.join('');
+  return (
+    words.some(
+      (word) =>
+        SENSITIVE_WORDS.has(word) ||
+        SENSITIVE_WORD_ENDINGS.some((ending) => word.endsWith(ending))
+    ) || SENSITIVE_COMPOUNDS.some((part) => compound.includes(part))
+  );
+}
+
+// No lookbehind in these patterns: older Safari cannot parse it.
+const NOT_CONTINUED = String.raw`(?!-?\w|[.,:]\d)`;
+const INTERNATIONAL_PHONE = new RegExp(
+  String.raw`(^|[^\w+])(\+\d(?:[ ().-]{0,3}\d){7,14}(?:,\d{1,2})?)${NOT_CONTINUED}`,
+  'g'
+);
+const NATIONAL_PHONE = new RegExp(
+  String.raw`(^|[^\w.+-])(${[
+    // (555) 010-0199
+    String.raw`\(\d{2,5}\)[ .-]?\d{2,4}(?:[ .-]\d{2,4}){1,3}`,
+    // 555-010-0199
+    String.raw`[1-9]\d{2}(?<a>[ .-])\d{3}\k<a>\d{4}`,
+    // 050 123 45 67
+    String.raw`0[1-9]\d{0,2}(?<b>[ -])\d{2,4}(?:\k<b>\d{2,4}){2}`,
+  ].join('|')})${NOT_CONTINUED}`,
+  'g'
+);
+const SIGNED_AMOUNT = /^\+(?:\d{1,9}|\d{1,3}(?:[ .]\d{3})+)[.,]\d{1,2}$/;
+const CURRENCY_NEXT =
+  /^\s?(?:[$€£¥₴₽%]|(?:USD|EUR|GBP|UAH|PLN|CHF|JPY|CAD|AUD|RUB|BTC|ETH)\b)/;
+
+/**
+ * Redacts phone numbers written with a plus or in a common national grouping.
+ * Bare digit runs stay: they cannot be told apart from ids and timestamps.
+ */
+function redactPhones(input: string): string {
+  return input
+    .replace(
+      INTERNATIONAL_PHONE,
+      (match: string, before: string, phone: string, offset: number) => {
+        const next = input.slice(
+          offset + match.length,
+          offset + match.length + 5
+        );
+        return SIGNED_AMOUNT.test(phone) || CURRENCY_NEXT.test(next)
+          ? match
+          : `${before}[REDACTED_PHONE]`;
+      }
+    )
+    .replace(NATIONAL_PHONE, (match: string, before: string, phone: string) => {
+      const digitCount = phone.replace(/\D/g, '').length;
+      return digitCount >= 9 && digitCount <= 12
+        ? `${before}[REDACTED_PHONE]`
+        : match;
+    });
+}
 
 function isAsciiLetter(code: number): boolean {
   return (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
@@ -154,30 +270,50 @@ function redactEmails(input: string): string {
   return out + input.slice(cursor);
 }
 
+/** Deeper levels are cut, so DOM nodes and framework objects stay cheap. */
+const MAX_REDACT_DEPTH = 10;
+
 /**
  * Recursively redacts PII and sensitive parameters from event payloads.
+ * Circular references and levels deeper than 10 become placeholders.
  */
 export function redactPII<T>(value: T): T {
+  return redactValue(value, new WeakMap(), 0);
+}
+
+/** `seen` maps an object to its finished copy, or to null while in progress. */
+function redactValue<T>(
+  value: T,
+  seen: WeakMap<object, unknown>,
+  depth: number
+): T {
   if (typeof value === 'string') {
-    return redactEmails(value).replace(
-      TOKEN_REGEX,
-      '[REDACTED_TOKEN]'
+    return redactPhones(
+      redactEmails(value).replace(TOKEN_REGEX, '[REDACTED_TOKEN]')
     ) as unknown as T;
   }
 
-  if (Array.isArray(value)) {
-    return value.map((item) => redactPII(item)) as unknown as T;
-  }
-
   if (value !== null && typeof value === 'object') {
+    const known = seen.get(value);
+    if (known !== undefined) return (known ?? '[CIRCULAR]') as T;
+    if (depth >= MAX_REDACT_DEPTH) return '[TRUNCATED]' as T;
+    seen.set(value, null);
+
+    if (Array.isArray(value)) {
+      const items = value.map((item) => redactValue(item, seen, depth + 1));
+      seen.set(value, items);
+      return items as T;
+    }
+
     const copy: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      if (SENSITIVE_KEYS.has(k.toLowerCase())) {
+      if (isSensitiveKey(k, v)) {
         copy[k] = '[REDACTED_SECRET]';
       } else {
-        copy[k] = redactPII(v);
+        copy[k] = redactValue(v, seen, depth + 1);
       }
     }
+    seen.set(value, copy);
     return copy as T;
   }
 
@@ -190,6 +326,7 @@ class TelemetryManager {
     respectDoNotTrack: true,
   };
   private subscribers: Array<(event: TelemetryEvent) => void> = [];
+  private unsubscribeInit?: () => void;
 
   public init(options: TelemetryOptions = {}): void {
     const isBrowser = typeof window !== 'undefined';
@@ -208,9 +345,8 @@ class TelemetryManager {
       (window.navigator as unknown as { doNotTrack?: string })?.doNotTrack ===
         '1';
 
-    const enabled =
-      options.enabled ??
-      (isProd && !(options.respectDoNotTrack !== false && dnt));
+    const isBlockedByDnt = options.respectDoNotTrack !== false && dnt;
+    const enabled = (options.enabled ?? isProd) && !isBlockedByDnt;
 
     this.options = {
       ...options,
@@ -219,7 +355,8 @@ class TelemetryManager {
     };
 
     if (options.onEvent) {
-      this.subscribers.push(options.onEvent);
+      this.unsubscribeInit?.();
+      this.unsubscribeInit = this.subscribe(options.onEvent);
     }
   }
 
@@ -245,7 +382,17 @@ class TelemetryManager {
       return;
     }
 
-    const properties = redactPII(rawProperties);
+    let properties: Record<string, unknown>;
+    try {
+      properties = redactPII(rawProperties);
+    } catch (err) {
+      // Never send a payload that could not be redacted, nor break the caller.
+      if (this.options.debug) {
+        console.error('[Telemetry:RedactionError]', err);
+      }
+      return;
+    }
+
     const event: TelemetryEvent = {
       name,
       properties,
@@ -308,6 +455,7 @@ class TelemetryManager {
   public reset(): void {
     this.options = { enabled: false, respectDoNotTrack: true };
     this.subscribers = [];
+    this.unsubscribeInit = undefined;
   }
 }
 

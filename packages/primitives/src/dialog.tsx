@@ -6,26 +6,35 @@ import {
   type ButtonHTMLAttributes,
   cloneElement,
   createContext,
+  type Dispatch,
   forwardRef,
   type HTMLAttributes,
   isValidElement,
   type MouseEvent,
   type ReactNode,
+  type SetStateAction,
   useContext,
   useEffect,
   useId,
   useRef,
+  useState,
 } from 'react';
 import { trapFocus } from './internal/focusTrap';
 import { Portal } from './internal/Portal';
 import { Slottable } from './internal/Slottable';
 import { useControllableState } from './internal/useControllableState';
 
+type CountSetter = Dispatch<SetStateAction<number>>;
+
 type DialogContextValue = {
   open: boolean;
   setOpen: (open: boolean) => void;
   titleId: string;
   descriptionId: string;
+  hasTitle: boolean;
+  hasDescription: boolean;
+  setTitleCount: CountSetter;
+  setDescriptionCount: CountSetter;
 };
 
 const DialogContext = createContext<DialogContextValue | null>(null);
@@ -35,6 +44,14 @@ function useDialogContext() {
   if (!ctx)
     throw new Error('Dialog components must be used within Dialog.Root');
   return ctx;
+}
+
+/** Tells the dialog that a title or description is mounted. */
+function useMountedPart(setCount: CountSetter) {
+  useEffect(() => {
+    setCount((count) => count + 1);
+    return () => setCount((count) => count - 1);
+  }, [setCount]);
 }
 
 export interface DialogRootProps {
@@ -52,6 +69,8 @@ function Root({ open, defaultOpen, onOpenChange, children }: DialogRootProps) {
   });
   const titleId = useId();
   const descriptionId = useId();
+  const [titleCount, setTitleCount] = useState(0);
+  const [descriptionCount, setDescriptionCount] = useState(0);
 
   return (
     <DialogContext.Provider
@@ -60,6 +79,10 @@ function Root({ open, defaultOpen, onOpenChange, children }: DialogRootProps) {
         setOpen,
         titleId,
         descriptionId,
+        hasTitle: titleCount > 0,
+        hasDescription: descriptionCount > 0,
+        setTitleCount,
+        setDescriptionCount,
       }}
     >
       {children}
@@ -175,7 +198,10 @@ const Overlay = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
         tabIndex={-1}
         onClick={() => setOpen(false)}
         onKeyDown={(e) => {
-          if (e.key === 'Escape') setOpen(false);
+          if (e.key !== 'Escape') return;
+          // The focus trap listens on the document and would close again.
+          e.stopPropagation();
+          setOpen(false);
         }}
         {...props}
       />
@@ -185,12 +211,17 @@ const Overlay = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
 
 const Content = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   function Content({ onClick, onKeyDown: onKeyDownProp, ...props }, ref) {
-    const { open, setOpen, titleId, descriptionId } = useDialogContext();
+    const { open, setOpen, titleId, descriptionId, hasTitle, hasDescription } =
+      useDialogContext();
     const contentRef = useRef<HTMLDivElement | null>(null);
+    // Read during the first render: autoFocus moves focus before effects run.
+    const [returnFocusTo] = useState(() =>
+      typeof document === 'undefined' ? null : document.activeElement
+    );
     const behavior = createDialogBehavior({
       open: Boolean(open),
-      titleId,
-      descriptionId,
+      titleId: hasTitle ? titleId : undefined,
+      descriptionId: hasDescription ? descriptionId : undefined,
     });
 
     useEffect(() => {
@@ -198,6 +229,18 @@ const Content = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
       if (!node) return;
       return trapFocus(node, () => setOpen(false));
     }, [setOpen]);
+
+    useEffect(() => {
+      const node = contentRef.current;
+      return () => {
+        const active = document.activeElement;
+        const isFocusLost =
+          !active || active === document.body || node?.contains(active);
+        if (isFocusLost && returnFocusTo instanceof HTMLElement) {
+          returnFocusTo.focus();
+        }
+      };
+    }, [returnFocusTo]);
 
     useEffect(() => {
       if (!open) return;
@@ -237,7 +280,8 @@ const Title = forwardRef<
   HTMLHeadingElement,
   HTMLAttributes<HTMLHeadingElement>
 >(function Title(props, ref) {
-  const { titleId } = useDialogContext();
+  const { titleId, setTitleCount } = useDialogContext();
+  useMountedPart(setTitleCount);
   return <h2 ref={ref} id={titleId} {...props} />;
 });
 
@@ -245,7 +289,8 @@ const Description = forwardRef<
   HTMLParagraphElement,
   HTMLAttributes<HTMLParagraphElement>
 >(function Description(props, ref) {
-  const { descriptionId } = useDialogContext();
+  const { descriptionId, setDescriptionCount } = useDialogContext();
+  useMountedPart(setDescriptionCount);
   return <p ref={ref} id={descriptionId} {...props} />;
 });
 

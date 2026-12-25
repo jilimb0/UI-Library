@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   initTelemetry,
   redactPII,
@@ -80,6 +80,65 @@ describe('Telemetry & Analytics Module', () => {
     expect(redactPII('a@b.co and c.d+1@sub.domain.org')).toBe(
       '[REDACTED_EMAIL] and [REDACTED_EMAIL]'
     );
+  });
+
+  describe('Do Not Track', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    const stubDoNotTrack = () =>
+      vi.stubGlobal('window', { navigator: { doNotTrack: '1' } });
+
+    it('wins over an explicit enabled flag', () => {
+      stubDoNotTrack();
+      initTelemetry({ enabled: true });
+      expect(telemetry.isEnabled()).toBe(false);
+    });
+
+    it('is ignored only when respectDoNotTrack is false', () => {
+      stubDoNotTrack();
+      initTelemetry({ enabled: true, respectDoNotTrack: false });
+      expect(telemetry.isEnabled()).toBe(true);
+    });
+  });
+
+  it('survives circular and very deep payloads', () => {
+    const circular: Record<string, unknown> = { ok: 1 };
+    circular.self = circular;
+    expect(redactPII(circular)).toEqual({ ok: 1, self: '[CIRCULAR]' });
+
+    let deep: Record<string, unknown> = {};
+    for (let i = 0; i < 50_000; i++) deep = { deep };
+    expect(() => redactPII(deep)).not.toThrow();
+  });
+
+  it('does not mark a value used twice as circular', () => {
+    const shared = { a: 1 };
+    expect(redactPII({ x: shared, y: shared })).toEqual({
+      x: shared,
+      y: shared,
+    });
+  });
+
+  it('never throws out of track()', () => {
+    initTelemetry({ enabled: true });
+    const hostile = Object.defineProperty({}, 'boom', {
+      enumerable: true,
+      get: () => {
+        throw new Error('getter');
+      },
+    });
+    expect(() => trackEvent('click', { hostile })).not.toThrow();
+  });
+
+  it('replaces the init subscriber when init runs again', () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    initTelemetry({ enabled: true, onEvent: first });
+    initTelemetry({ enabled: true, onEvent: second });
+    initTelemetry({ enabled: true });
+    trackEvent('click');
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledTimes(1);
   });
 
   it('does not redact invalid @ tokens', () => {
