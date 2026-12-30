@@ -110,3 +110,14 @@ import { NextThemeProvider, NextLink, NextImage, useNextTheme } from '@ui-constr
 **Hydration mismatch** — confirm `ThemeProvider` is inside a `'use client'` component and that you are not rendering different tokens on server vs client. Use `NextThemeProvider` to inject token variables server-side.
 
 **Link not navigating** — `NextLink` must receive an `href` prop and must be used as a child of a component that supports the `asChild` pattern (e.g., `Button`, `MenuItem`).
+
+## Links
+
+- [Storybook (Chromatic)](https://main--6692d4e8c3a6b656d6e58e60.chromatic.com)
+- [GitHub Repository](https://github.com/jilimb0/UI-Library)
+
+## For AI Agents
+
+- **Package boundary:** `@ui-construction-library/integration-next` adapts `@ui-construction-library/core` for Next.js App Router (`NextThemeProvider`, `NextLink`, `NextImage`).
+- **Mandatory invariants:** Keep `'use client'` on client boundaries, guard browser globals with `typeof window !== 'undefined'`, preserve WAI-ARIA attributes, and style via `--ucl-*` tokens.
+- **API discovery:** Query `@ui-construction-library/mcp` or `scripts/mcp-server.mjs` + `packages/core/api-snapshot.json` instead of guessing exports or props.

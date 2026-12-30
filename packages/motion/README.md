@@ -133,3 +133,14 @@ import {
 ```ts
 const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300;
 ```
+
+## Links
+
+- [Storybook (Chromatic)](https://main--6692d4e8c3a6b656d6e58e60.chromatic.com)
+- [GitHub Repository](https://github.com/jilimb0/UI-Library)
+
+## For AI Agents
+
+- **Package boundary:** `@ui-construction-library/motion` provides optional animation wrappers around `@ui-construction-library/core` components.
+- **Mandatory invariants:** Guard `window.matchMedia` with `typeof window !== 'undefined'` for SSR safety, preserve WAI-ARIA attributes on wrapped components, and respect `--ucl-*` design tokens.
+- **API discovery:** Query `@ui-construction-library/mcp` or `scripts/mcp-server.mjs` + `packages/core/api-snapshot.json` instead of guessing motion props.

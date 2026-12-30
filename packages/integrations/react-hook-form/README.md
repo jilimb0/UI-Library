@@ -115,3 +115,14 @@ import { FormField, FormInput, FormSelect, FormTextArea, FormCheckbox } from '@u
 **Validation not triggering** — confirm you are using `zodResolver` or another resolver from `@hookform/resolvers`. Without a resolver, RHF only validates on submit by default.
 
 **Error message not showing** — confirm the `name` prop on `FormField` matches the field name in your schema exactly.
+
+## Links
+
+- [Storybook (Chromatic)](https://main--6692d4e8c3a6b656d6e58e60.chromatic.com)
+- [GitHub Repository](https://github.com/jilimb0/UI-Library)
+
+## For AI Agents
+
+- **Package boundary:** `@ui-construction-library/react-hook-form` binds `react-hook-form` to `@ui-construction-library/core` form controls.
+- **Mandatory invariants:** Preserve form WAI-ARIA error/description bindings, use `--ucl-*` tokens, and guard browser globals with `typeof window !== 'undefined'`.
+- **API discovery:** Query `@ui-construction-library/mcp` or `scripts/mcp-server.mjs` + `packages/core/api-snapshot.json` instead of guessing props.

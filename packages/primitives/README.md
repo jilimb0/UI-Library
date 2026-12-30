@@ -118,4 +118,15 @@ import { trapFocus, getFocusableElements, useControllableState } from '@ui-const
 
 **Focus not trapped** — confirm the container element is mounted and visible before calling `trapFocus`. The container must contain at least one focusable element.
 
+## Links
+
+- [Storybook (Chromatic)](https://main--6692d4e8c3a6b656d6e58e60.chromatic.com)
+- [GitHub Repository](https://github.com/jilimb0/UI-Library)
+
+## For AI Agents
+
+- **Package boundary:** `@ui-construction-library/primitives` provides unstyled, accessible React overlays (`Dialog`, `Popover`, `ContextMenu`, etc.); for styled components and templates (`AgentControlRoom`, `ArchitectureFloorplan`) use `@ui-construction-library/core`.
+- **Mandatory invariants:** Style primitives with `--ucl-*` CSS variables, preserve WAI-ARIA roles and focus traps, and guard browser globals with `typeof window !== 'undefined'`.
+- **API discovery:** Query `@ui-construction-library/mcp` or `scripts/mcp-server.mjs` + `packages/core/api-snapshot.json` instead of guessing primitive props.
+
 **Dialog not closing on Escape** — pass an `onEscape` callback as the second argument to `trapFocus`, or use `Dialog.Content` which handles this automatically.

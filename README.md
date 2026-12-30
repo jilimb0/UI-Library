@@ -138,3 +138,10 @@ pnpm release:preflight  # pre-release checks
 - [Security](./.github/SECURITY.md) — reporting vulnerabilities
 - [Governance](./GOVERNANCE.md) — project governance
 - [Support](./SUPPORT.md) — where to get help
+
+## For AI Agents
+
+- **Package boundaries:** Import styled React components (atoms → molecules → organisms → templates, including `AgentControlRoom` and `ArchitectureFloorplan`) from `@ui-construction-library/core`; design tokens and `--ucl-*` CSS variables from `@ui-construction-library/tokens` / `@ui-construction-library/themes`; framework-agnostic CSS and state machines from `@ui-construction-library/styles` and `@ui-construction-library/behaviors`; headless overlays from `@ui-construction-library/primitives`; and `@ui-construction-library/cli`, `@ui-construction-library/mcp`, `@ui-construction-library/tma` for tooling and Telegram Mini Apps.
+- **Mandatory invariants:** Always use `--ucl-*` design tokens (no hardcoded hex values), preserve WAI-ARIA attributes and keyboard navigation, guard browser globals with `typeof window !== 'undefined'` for SSR safety, and never use deep `dist/*` or `src/*` imports.
+- **API discovery:** Query `@ui-construction-library/mcp` (or `scripts/mcp-server.mjs` backed by `packages/core/api-snapshot.json`, per ADR-0001 / ADR-0003 / ADR-0005) to verify exact exports, props, and `--ucl-*` tokens instead of guessing.
+- **References:** [Storybook (Chromatic)](https://main--6692d4e8c3a6b656d6e58e60.chromatic.com) · [GitHub](https://github.com/jilimb0/UI-Library)

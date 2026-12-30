@@ -103,3 +103,14 @@ import { SearchIcon, CloseIcon, ChevronDownIcon, ... } from '@ui-construction-li
 **Icon not rendering** — confirm `react` is installed and the icon name is spelled correctly (PascalCase with `Icon` suffix).
 
 **Icon colour not matching text** — icons use `currentColor` by default. Set the parent element's `color` CSS property to control the icon colour.
+
+## Links
+
+- [Storybook (Chromatic)](https://main--6692d4e8c3a6b656d6e58e60.chromatic.com)
+- [GitHub Repository](https://github.com/jilimb0/UI-Library)
+
+## For AI Agents
+
+- **Package boundary:** `@ui-construction-library/icons` exports standalone tree-shakeable React icons; import UI components from `@ui-construction-library/core`.
+- **Mandatory invariants:** Use `--ucl-*` CSS variables (via `currentColor` / `color`) rather than hardcoded hex values, set `aria-hidden="true"` on decorative icons or `title`/`role="img"` on informative icons, and keep SSR guards (`typeof window !== 'undefined'`).
+- **API discovery:** Query `@ui-construction-library/mcp` or `scripts/mcp-server.mjs` + `packages/core/api-snapshot.json` instead of guessing icon names or props.

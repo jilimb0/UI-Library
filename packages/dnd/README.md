@@ -95,3 +95,14 @@ import { SortableList, SortableItem, DragHandle, DndContext } from '@ui-construc
 **Items not reordering** — confirm you are passing the updated array back via `onReorder`. The component is controlled — it does not manage order internally.
 
 **Keyboard drag not working** — ensure the `DragHandle` element is focusable and not inside a `disabled` container.
+
+## Links
+
+- [Storybook (Chromatic)](https://main--6692d4e8c3a6b656d6e58e60.chromatic.com)
+- [GitHub Repository](https://github.com/jilimb0/UI-Library)
+
+## For AI Agents
+
+- **Package boundary:** `@ui-construction-library/dnd` provides sortable/Kanban drag-and-drop wrappers for `@ui-construction-library/core`.
+- **Mandatory invariants:** Preserve keyboard drag-and-drop accessibility (`DragHandle`, ARIA live announcements), style with `--ucl-*` tokens, and guard browser globals with `typeof window !== 'undefined'`.
+- **API discovery:** Query `@ui-construction-library/mcp` or `scripts/mcp-server.mjs` + `packages/core/api-snapshot.json` instead of guessing component props.

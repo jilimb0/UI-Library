@@ -389,3 +389,14 @@ import { PageTip } from '@ui-construction-library/core';
 **ThemeProvider missing** — wrap your app root with `<ThemeProvider>`. Without it, theme tokens will not resolve.
 
 **SSR / Next.js** — use the `'use client'` directive on any component that uses hooks or browser APIs. The `ThemeProvider` must be in a client component.
+
+## Links
+
+- [Storybook (Chromatic)](https://main--6692d4e8c3a6b656d6e58e60.chromatic.com)
+- [GitHub Repository](https://github.com/jilimb0/UI-Library)
+
+## For AI Agents
+
+- **Package boundary:** `@ui-construction-library/core` is the primary React entrypoint (atoms → molecules → organisms → templates, including `AgentControlRoom` and `ArchitectureFloorplan`). Use `@ui-construction-library/primitives` for custom headless overlays, `@ui-construction-library/tokens` / `themes` for `--ucl-*` CSS variables, `@ui-construction-library/styles` / `behaviors` for framework-agnostic usage, and `@ui-construction-library/icons`, `motion`, `dnd`, `tma`, or integration packages for extensions.
+- **Mandatory invariants:** Use `--ucl-*` design tokens (no hardcoded hex colors), maintain WAI-ARIA attributes and keyboard navigation, guard browser globals with `typeof window !== 'undefined'` for SSR safety, and never use deep `dist/*` or `src/*` imports.
+- **API discovery:** Query `@ui-construction-library/mcp` (or `scripts/mcp-server.mjs` + `packages/core/api-snapshot.json` in the repo) to verify exact component exports, props, and `--ucl-*` tokens instead of guessing APIs.

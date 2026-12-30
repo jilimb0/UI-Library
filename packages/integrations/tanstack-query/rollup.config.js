@@ -16,5 +16,5 @@ export default {
   plugins: [
     typescript({ tsconfig: './tsconfig.json', outputToFilesystem: true }),
   ],
-  external: ['react', '@tanstack/react-query', '@ui-lib/core'],
+  external: ['react', '@tanstack/react-query', '@ui-construction-library/core'],
 };

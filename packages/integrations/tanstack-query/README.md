@@ -81,3 +81,14 @@ import { QueryBoundary, QueryTable, QueryList, AsyncDataTable } from '@ui-constr
 **Data not loading** — confirm `QueryClientProvider` is added to your component tree above any `QueryBoundary` or `QueryTable`.
 
 **Loading state never resolves** — check that your `queryFn` returns a promise and that the query key matches between the provider and consumer.
+
+## Links
+
+- [Storybook (Chromatic)](https://main--6692d4e8c3a6b656d6e58e60.chromatic.com)
+- [GitHub Repository](https://github.com/jilimb0/UI-Library)
+
+## For AI Agents
+
+- **Package boundary:** `@ui-construction-library/integration-tanstack-query` connects `@tanstack/react-query` to `@ui-construction-library/core` data components (`QueryBoundary`, `QueryTable`, `QueryList`, `AsyncDataTable`).
+- **Mandatory invariants:** Preserve WAI-ARIA loading/empty/error states, use `--ucl-*` tokens, and guard browser globals with `typeof window !== 'undefined'`.
+- **API discovery:** Query `@ui-construction-library/mcp` or `scripts/mcp-server.mjs` + `packages/core/api-snapshot.json` instead of guessing props.

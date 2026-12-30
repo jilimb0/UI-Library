@@ -76,3 +76,14 @@ import { RouterLink, SidebarNav, RouterBreadcrumbs } from '@ui-construction-libr
 **Links not navigating** — confirm `RouterLink` receives a valid `to` path that exists in your route tree. The component uses TanStack Router's type-safe routing.
 
 **Sidebar not highlighting active route** — confirm your route tree includes a `title` or `meta` property that `SidebarNav` uses to match active items.
+
+## Links
+
+- [Storybook (Chromatic)](https://main--6692d4e8c3a6b656d6e58e60.chromatic.com)
+- [GitHub Repository](https://github.com/jilimb0/UI-Library)
+
+## For AI Agents
+
+- **Package boundary:** `@ui-construction-library/integration-tanstack-router` connects `@tanstack/react-router` to `@ui-construction-library/core` navigation (`RouterLink`, `SidebarNav`, `RouterBreadcrumbs`).
+- **Mandatory invariants:** Preserve WAI-ARIA navigation landmarks and active-route attributes, use `--ucl-*` tokens, and guard browser globals with `typeof window !== 'undefined'`.
+- **API discovery:** Query `@ui-construction-library/mcp` or `scripts/mcp-server.mjs` + `packages/core/api-snapshot.json` instead of guessing props.

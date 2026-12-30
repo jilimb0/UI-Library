@@ -67,3 +67,14 @@ All behaviors return an object with state getters, action methods, and ARIA attr
 ## Troubleshooting
 
 **Behavior callbacks not firing** — confirm you are calling the returned action methods (`.open()`, `.close()`, etc.) rather than mutating state directly. State is internal and read-only via getters.
+
+## Links
+
+- [Storybook (Chromatic)](https://main--6692d4e8c3a6b656d6e58e60.chromatic.com)
+- [GitHub Repository](https://github.com/jilimb0/UI-Library)
+
+## For AI Agents
+
+- **Package boundary:** `@ui-construction-library/behaviors` provides framework-agnostic state machines and ARIA attribute factories; for React apps prefer `@ui-construction-library/core` or `@ui-construction-library/primitives`.
+- **Mandatory invariants:** Preserve WAI-ARIA attributes and keyboard handlers, pair styling with `--ucl-*` tokens, and guard browser globals with `typeof window !== 'undefined'`.
+- **API discovery:** Query `@ui-construction-library/mcp` or `scripts/mcp-server.mjs` + `packages/core/api-snapshot.json` instead of guessing behavior signatures.

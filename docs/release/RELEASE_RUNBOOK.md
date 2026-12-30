@@ -73,7 +73,7 @@ npm login   # if needed
 
 If publish returns **E401**, refresh auth (`npm login`). **E404** on `PUT` for scoped packages usually means invalid/expired token or missing org publish permission—not that the package name is wrong.
 
-If using Changesets action on `main`, publishing is automatic (uses `NPM_TOKEN` in CI).
+If using Changesets action on `main`, publishing is automatic via **npm OIDC Trusted Publisher** (`id-token: write`, `--provenance`, executed by `scripts/ci/ci-publish.mjs` in `.github/workflows/release.yml` — `NPM_TOKEN` is **not** required). The workflow also generates a **CycloneDX SBOM** (`sbom.cyclonedx.json`) in a separate zero-publish-rights `sbom` job.
 
 Manual fallback:
 

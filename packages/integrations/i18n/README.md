@@ -51,3 +51,14 @@ import { TranslationProvider, useTranslation } from '@ui-construction-library/in
 ## Troubleshooting
 
 **Translations not resolving** — confirm the `resources` object contains a namespace matching the second argument to `useTranslation()`. The default namespace is `translation`.
+
+## Links
+
+- [Storybook (Chromatic)](https://main--6692d4e8c3a6b656d6e58e60.chromatic.com)
+- [GitHub Repository](https://github.com/jilimb0/UI-Library)
+
+## For AI Agents
+
+- **Package boundary:** `@ui-construction-library/integration-i18n` provides locale/translation context for `@ui-construction-library/core`.
+- **Mandatory invariants:** Preserve translated WAI-ARIA labels, use `--ucl-*` design tokens, and keep browser globals behind `typeof window !== 'undefined'` SSR guards.
+- **API discovery:** Query `@ui-construction-library/mcp` or `scripts/mcp-server.mjs` + `packages/core/api-snapshot.json` instead of guessing component APIs.

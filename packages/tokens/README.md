@@ -53,7 +53,7 @@ Import the token stylesheet directly:
 import '@ui-construction-library/tokens/css';
 ```
 
-This injects all semantic CSS variables (`--color-primary`, `--radius`, `--shadow-md`, etc.) into `:root`.
+This injects all semantic `--ucl-*` CSS variables (`--ucl-color-primary`, `--ucl-background`, `--ucl-foreground`, `--ucl-radius-md`, etc.) into `:root`.
 
 ## Integration with core
 
@@ -62,7 +62,7 @@ This injects all semantic CSS variables (`--color-primary`, `--radius`, `--shado
 ```tsx
 import { ThemeProvider } from '@ui-construction-library/core';
 
-<ThemeProvider theme="light" tokenOverrides={{ '--color-primary': '#7c3aed' }}>
+<ThemeProvider theme="light" tokenOverrides={{ '--ucl-color-primary': '#7c3aed' }}>
   {/* app */}
 </ThemeProvider>
 ```
@@ -88,3 +88,14 @@ Subpath exports:
 **CSS variables not resolving** — make sure you import `@ui-construction-library/tokens/css` or `@ui-construction-library/core/styles.css` (which includes the token variables) before your own styles.
 
 **Tailwind classes not working** — confirm the preset is listed in `presets` in your Tailwind config and that your content paths include your source files.
+
+## Links
+
+- [Storybook (Chromatic)](https://main--6692d4e8c3a6b656d6e58e60.chromatic.com)
+- [GitHub Repository](https://github.com/jilimb0/UI-Library)
+
+## For AI Agents
+
+- **Package boundary:** `@ui-construction-library/tokens` is the single source of truth for `--ucl-*` CSS custom properties, JS tokens, and Tailwind presets. Pair with `@ui-construction-library/core` (React) or `@ui-construction-library/styles` + `behaviors` (framework-agnostic).
+- **Mandatory invariants:** Always reference `--ucl-*` CSS variables (never hardcode hex values), preserve WAI-ARIA contrast and attributes, and guard browser globals with `typeof window !== 'undefined'`.
+- **API discovery:** Query `@ui-construction-library/mcp` (tool `ucl_token_prefix`) or `scripts/mcp-server.mjs` + `packages/core/api-snapshot.json` instead of guessing token or component names.
